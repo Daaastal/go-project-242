@@ -37,21 +37,21 @@ GLOBAL OPTIONS:
 Обычный запуск — размер одного файла:
 
 ```console
-$ ./bin/hexlet-path-size hello_file.txt
+$ ./bin/hexlet-path-size testdata/hello_file.txt
 7B      testdata/hello_file.txt
 ```
 
 Размер каталога без рекурсии:
 
 ```console
-$ ./bin/hexlet-path-size dir
+$ ./bin/hexlet-path-size testdata/dir
 20B     testdata/dir
 ```
 
 С рекурсией, обход вложенных каталогов:
 
 ```console
-$ ./bin/hexlet-path-size -r dir
+$ ./bin/hexlet-path-size -r testdata/dir
 503B    testdata/dir
 ```
 
@@ -64,14 +64,14 @@ $ ./bin/hexlet-path-size -r -a .
 Человекочитаемый вывод:
 
 ```console
-$ ./bin/hexlet-path-size -H big_file.txt
+$ ./bin/hexlet-path-size -H testdata/big_file.txt
 87.9KB  testdata/big_file.txt
 ```
 
 Скрытый файл, переданный как корневой путь, измеряется всегда:
 
 ```console
-$ ./bin/hexlet-path-size .hidden
+$ ./bin/hexlet-path-size testdata/.hidden
 6B      testdata/.hidden
 ```
 
