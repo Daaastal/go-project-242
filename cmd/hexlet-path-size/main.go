@@ -16,7 +16,9 @@ func main() {
 func run() int {
 	if err := app.Run(context.Background(), os.Args); err != nil {
 		fmt.Fprintln(os.Stderr, err)
+
 		return app.ExitCode(err)
 	}
+
 	return 0
 }

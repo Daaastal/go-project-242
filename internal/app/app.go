@@ -16,19 +16,20 @@ import (
 // ErrUsage - ошибка использования команды
 var ErrUsage = errors.New("usage: hexlet-path-size [flags] <path>")
 
+// Коды возвратов из команды
 const (
 	ExitFailure = 1
-	ExitUsage = 2
+	ExitUsage   = 2
 )
 
 func createCmd() *cli.Command {
 	cmd := &cli.Command{
-		Name:		"hexlet-path-size",
-		Usage:		"print size of a file or directory",
-		ArgsUsage:	"<path>",
-		Writer:		os.Stdout,
-		ErrWriter:	os.Stderr,
-		Flags:		[]cli.Flag{
+		Name:      "hexlet-path-size",
+		Usage:     "print size of a file or directory",
+		ArgsUsage: "<path>",
+		Writer:    os.Stdout,
+		ErrWriter: os.Stderr,
+		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:        "human",
 				Aliases:     []string{"H"},
@@ -48,11 +49,11 @@ func createCmd() *cli.Command {
 				Usage:       "recursive size of directories",
 			},
 		},
-		Action:		action,
-		OnUsageError:	func(_ context.Context, _ *cli.Command, err error, _ bool) error {
+		Action: action,
+		OnUsageError: func(_ context.Context, _ *cli.Command, err error, _ bool) error {
 			return cli.Exit(err, ExitUsage)
 		},
-		ExitErrHandler:	func(context.Context, *cli.Command, error) {},
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 	}
 
 	return cmd
@@ -91,6 +92,7 @@ func ExitCode(err error) int {
 	if errors.As(err, &ec) {
 		return ec.ExitCode()
 	}
+
 	return ExitFailure
 }
 
