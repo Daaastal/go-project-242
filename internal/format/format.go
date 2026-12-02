@@ -10,6 +10,7 @@ import (
 // GetStringResult - получить форматированный результат
 func GetStringResult(size, path string) string {
 	q := strconv.QuoteToGraphic(path)
+
 	return fmt.Sprintf("%s\t%s\n", size, q[1:len(q)-1])
 }
 
