@@ -4,11 +4,13 @@ package format
 import (
 	"fmt"
 	"math"
+	"strconv"
 )
 
 // GetStringResult - получить форматированный результат
 func GetStringResult(size, path string) string {
-	return fmt.Sprintf("%s\t%q\n", size, path)
+	q := strconv.QuoteToGraphic(path)
+	return fmt.Sprintf("%s\t%s\n", size, q[1:len(q)-1])
 }
 
 // Size - отформатировать размер с учетом флага human
