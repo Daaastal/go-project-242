@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 
 	"code"
 	"code/internal/format"
@@ -15,12 +16,19 @@ import (
 // ErrUsage - ошибка использования команды
 var ErrUsage = errors.New("usage: hexlet-path-size [flags] <path>")
 
+const (
+	ExitFailure = 1
+	ExitUsage = 2
+)
+
 func createCmd() *cli.Command {
 	cmd := &cli.Command{
-		Name:      "hexlet-path-size",
-		Usage:     "print size of a file or directory",
-		ArgsUsage: "<path>",
-		Flags: []cli.Flag{
+		Name:		"hexlet-path-size",
+		Usage:		"print size of a file or directory",
+		ArgsUsage:	"<path>",
+		Writer:		os.Stdout,
+		ErrWriter:	os.Stderr,
+		Flags:		[]cli.Flag{
 			&cli.BoolFlag{
 				Name:        "human",
 				Aliases:     []string{"H"},
@@ -40,15 +48,19 @@ func createCmd() *cli.Command {
 				Usage:       "recursive size of directories",
 			},
 		},
-		Action: run,
+		Action:		action,
+		OnUsageError:	func(_ context.Context, _ *cli.Command, err error, _ bool) error {
+			return cli.Exit(err, ExitUsage)
+		},
+		ExitErrHandler:	func(context.Context, *cli.Command, error) {},
 	}
 
 	return cmd
 }
 
-func run(_ context.Context, cmd *cli.Command) error {
+func action(_ context.Context, cmd *cli.Command) error {
 	if cmd.Args().Len() != 1 {
-		return ErrUsage
+		return cli.Exit(ErrUsage, ExitUsage)
 	}
 
 	path := cmd.Args().First()
@@ -58,18 +70,31 @@ func run(_ context.Context, cmd *cli.Command) error {
 
 	size, err := code.GetPathSize(path, recursive, human, all)
 	if err != nil {
-		return err
+		return cli.Exit(err, ExitFailure)
 	}
 
 	res := format.GetStringResult(size, path)
 	if _, errPrint := fmt.Fprint(cmd.Writer, res); errPrint != nil {
-		return errPrint
+		return cli.Exit(errPrint, ExitFailure)
 	}
 
 	return nil
 }
 
+// ExitCode возвращает код завершения для ошибки
+func ExitCode(err error) int {
+	if err == nil {
+		return 0
+	}
+
+	var ec cli.ExitCoder
+	if errors.As(err, &ec) {
+		return ec.ExitCode()
+	}
+	return ExitFailure
+}
+
 // Run - настроить и запустить команду
-func Run(ctx context.Context, osArgs []string) (deferErr error) {
+func Run(ctx context.Context, osArgs []string) error {
 	return createCmd().Run(ctx, osArgs)
 }
