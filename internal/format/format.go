@@ -8,7 +8,7 @@ import (
 
 // GetStringResult - получить форматированный результат
 func GetStringResult(size, path string) string {
-	return fmt.Sprintf("%s\t%s\n", size, path)
+	return fmt.Sprintf("%s\t%q\n", size, path)
 }
 
 // Size - отформатировать размер с учетом флага human
