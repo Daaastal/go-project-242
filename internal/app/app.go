@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 
 	"code"
@@ -22,13 +23,13 @@ const (
 	ExitUsage   = 2
 )
 
-func createCmd() *cli.Command {
+func createCmd(out, errOut io.Writer) *cli.Command {
 	cmd := &cli.Command{
 		Name:      "hexlet-path-size",
 		Usage:     "print size of a file or directory",
 		ArgsUsage: "<path>",
-		Writer:    os.Stdout,
-		ErrWriter: os.Stderr,
+		Writer:    out,
+		ErrWriter: errOut,
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:        "human",
@@ -98,5 +99,5 @@ func ExitCode(err error) int {
 
 // Run - настроить и запустить команду
 func Run(ctx context.Context, osArgs []string) error {
-	return createCmd().Run(ctx, osArgs)
+	return createCmd(os.Stdout, os.Stderr).Run(ctx, osArgs)
 }

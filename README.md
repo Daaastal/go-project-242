@@ -70,7 +70,7 @@ $ ./bin/hexlet-path-size -H testdata/big_file.txt
 
 ```console
 $ ./bin/hexlet-path-size testdata/.hidden
-6B      testdata/.hidden
+0B      testdata/.hidden
 ```
 
 ## Поведение ошибок
