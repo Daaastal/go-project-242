@@ -1,6 +1,6 @@
 # hexlet-path-size
 
-[![Actions Status](https://github.com/Daaastal/go-project-242/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Daaastal/go-project-242/actions) [![Go](https://github.com/Daaastal/go-project-242/actions/workflows/go.yml/badge.svg)](https://github.com/Daaastal/go-project-242/actions/workflows/go.yml)
+[![Actions Status](https://github.com/Daaastal/go-project-242/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Daaastal/go-project-242/actions) [![CI](https://github.com/Daaastal/go-project-242/actions/workflows/CI.yml/badge.svg)](https://github.com/Daaastal/go-project-242/actions/workflows/CI.yml)
 
 Утилита для отображения размера файла или каталога.
 
