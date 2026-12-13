@@ -1,10 +1,15 @@
-.PHONY: build test lint lint-fix format format-check
+.PHONY: build build-all test lint lint-fix format format-check
 
 GOLANGCI_LINT ?= golangci-lint
-GOPATH := $(shell go env GOPATH)
 
-build:
+build: build-all | bin
 	go build -o bin/hexlet-path-size ./cmd/hexlet-path-size
+
+build-all:
+	go build ./...
+
+bin:
+	mkdir -p bin
 
 test:
 	go test ./...

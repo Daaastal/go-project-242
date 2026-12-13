@@ -1,4 +1,4 @@
-name: Go
+name: CI
 
 on:
   push:
@@ -12,8 +12,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go build ./...
-      - run: go test ./...
+      - name: Build
+        run: make build
+      - name: Test
+        run: make test
 
   lint:
     runs-on: ubuntu-latest
