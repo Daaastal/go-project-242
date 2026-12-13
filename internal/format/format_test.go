@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestGetStringResult(t *testing.T) {
+func TestSizePathLine(t *testing.T) {
 	tests := []struct {
 		name     string
 		expected string
@@ -42,7 +42,7 @@ func TestGetStringResult(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got := GetStringResult(test.size, test.path)
+			got := SizePathLine(test.size, test.path)
 			assert.Equal(t, test.expected, got)
 		})
 	}

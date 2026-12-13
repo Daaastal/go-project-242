@@ -7,36 +7,31 @@ import (
 	"strconv"
 )
 
-// GetStringResult - получить форматированный результат
-func GetStringResult(size, path string) string {
-	q := strconv.QuoteToGraphic(path)
-
-	return fmt.Sprintf("%s\t%s\n", size, q[1:len(q)-1])
-}
+const bytesPerUnit = 1024
 
 // Size - отформатировать размер с учетом флага human
 func Size(size int64, human bool) string {
 	units := []string{"B", "KB", "MB", "GB", "TB", "PB", "EB"}
+	baseUnit := units[0]
+
+	if !human || size < bytesPerUnit {
+		return fmt.Sprintf("%d%s", size, baseUnit)
+	}
+
 	value := float64(size)
-
-	if !human {
-		return fmt.Sprintf("%dB", size)
-	}
-
-	var selectedUnit string
-	for _, unit := range units {
-		rounded := math.Round(value*10) / 10
-		if rounded < 1024 || unit == units[len(units)-1] {
-			selectedUnit = unit
-
-			break
+	for _, unit := range units[:len(units)-1] {
+		if math.Round(value*10)/10 < bytesPerUnit {
+			return fmt.Sprintf("%.1f%s", value, unit)
 		}
-		value /= 1024
+		value /= bytesPerUnit
 	}
 
-	if selectedUnit == "B" {
-		return fmt.Sprintf("%dB", size)
-	}
+	return fmt.Sprintf("%.1f%s", value, units[len(units)-1])
+}
 
-	return fmt.Sprintf("%.1f%s", value, selectedUnit)
+// SizePathLine - получить форматированный результат
+func SizePathLine(size, path string) string {
+	q := strconv.QuoteToGraphic(path)
+
+	return fmt.Sprintf("%s\t%s\n", size, q[1:len(q)-1])
 }

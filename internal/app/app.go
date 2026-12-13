@@ -75,7 +75,7 @@ func action(_ context.Context, cmd *cli.Command) error {
 		return cli.Exit(err, ExitFailure)
 	}
 
-	res := format.GetStringResult(size, path)
+	res := format.SizePathLine(size, path)
 	if _, errPrint := fmt.Fprint(cmd.Writer, res); errPrint != nil {
 		return cli.Exit(errPrint, ExitFailure)
 	}
