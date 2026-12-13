@@ -20,15 +20,15 @@ make test
 ```bash
 ./bin/hexlet-path-size -h
 NAME:
-   hexlet-path-size - print size of a file or directory; supports -r (recursive), -H (human-readable), -a (include hidden)
+   hexlet-path-size - print size of a file or directory
 
 USAGE:
    hexlet-path-size [global options] <path>
 
 GLOBAL OPTIONS:
-   --recursive, -r  recursive size of directories (default: false)
    --human, -H      human-readable sizes (auto-select unit) (default: false)
    --all, -a        include hidden files and directories (default: false)
+   --recursive, -r  recursive size of directories (default: false)
    --help, -h       show help
 ```
 
