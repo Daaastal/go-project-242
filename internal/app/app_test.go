@@ -12,30 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRun_NoArgs(t *testing.T) {
-	err := Run(context.Background(), []string{"hexlet-path-size"})
-	require.Error(t, err)
-	assert.Equal(t, ExitUsage, ExitCode(err))
-	assert.EqualError(t, err, ErrUsage.Error())
-}
-
-func TestRun_TooManyArgs(t *testing.T) {
-	err := Run(context.Background(),
-		[]string{"hexlet-path-size", "one", "two"})
-	require.Error(t, err)
-	assert.Equal(t, ExitUsage, ExitCode(err))
-}
-
-func TestRun_NonExistentPath(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "not-exist")
-
-	err := Run(context.Background(),
-		[]string{"hexlet-path-size", path})
-	require.Error(t, err)
-	assert.Equal(t, ExitFailure, ExitCode(err))
-}
-
-func runWithBuffers(t *testing.T, args []string) (stdout, stderr string, err error) {
+func runWithBuffers(t *testing.T, args ...string) (stdout, stderr string, err error) {
 	t.Helper()
 	var out, errOut bytes.Buffer
 	cmd := createCmd(&out, &errOut)
@@ -44,27 +21,75 @@ func runWithBuffers(t *testing.T, args []string) (stdout, stderr string, err err
 	return out.String(), errOut.String(), err
 }
 
-func TestRun_File_PrintsResult(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "sample.txt")
-	require.NoError(t, os.WriteFile(path, []byte("hello, world"), 0o644))
+func writeTempFile(t *testing.T, name string, content []byte) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	require.NoError(t, os.WriteFile(path, content, 0o644))
 
-	out, _, err := runWithBuffers(t, []string{"hexlet-path-size", path})
-
-	require.NoError(t, err)
-	assert.NotEmpty(t, out)
-	assert.Contains(t, out, "sample.txt")
+	return path
 }
 
-func TestRun_HumanFlag(t *testing.T) {
-	dir := t.TempDir()
-	path := filepath.Join(dir, "sample.txt")
-	require.NoError(t, os.WriteFile(path, []byte("hello"), 0o644))
+func TestCLI_SmallFile(t *testing.T) {
+	path := writeTempFile(t, "hello.txt", []byte("hello"))
 
-	out, _, err := runWithBuffers(t, []string{"hexlet-path-size", "--human", path})
+	stdout, stderr, err := runWithBuffers(t, "hexlet-path-size", path)
 
 	require.NoError(t, err)
-	assert.NotEmpty(t, out)
+	assert.Empty(t, stderr)
+	assert.Equal(t, "5B\t"+path+"\n", stdout)
+}
+
+func TestCLI_LargeFileWithoutHumanFlag(t *testing.T) {
+	path := writeTempFile(t, "big.bin", bytes.Repeat([]byte("a"), 1536))
+
+	stdout, stderr, err := runWithBuffers(t, "hexlet-path-size", path)
+
+	require.NoError(t, err)
+	assert.Empty(t, stderr)
+	assert.Equal(t, "1536B\t"+path+"\n", stdout)
+}
+
+func TestCLI_LargeFileWithHumanFlag(t *testing.T) {
+	path := writeTempFile(t, "big.bin", bytes.Repeat([]byte("a"), 1536))
+
+	stdout, stderr, err := runWithBuffers(t, "hexlet-path-size", "--human", path)
+
+	require.NoError(t, err)
+	assert.Empty(t, stderr)
+	assert.Equal(t, "1.5KB\t"+path+"\n", stdout)
+}
+
+func TestRun_NoArgs(t *testing.T) {
+	err := Run(context.Background(), []string{"hexlet-path-size"})
+
+	require.Error(t, err)
+	require.ErrorIs(t, err, ErrUsage)
+	assert.Equal(t, ExitUsage, ExitCode(err))
+}
+
+func TestRun_TooManyArgs(t *testing.T) {
+	err := Run(context.Background(), []string{"hexlet-path-size", "one", "two"})
+
+	require.Error(t, err)
+	require.ErrorIs(t, err, ErrUsage)
+	assert.Equal(t, ExitUsage, ExitCode(err))
+}
+
+func TestRun_UnknownFlag(t *testing.T) {
+	err := Run(context.Background(), []string{"hexlet-path-size", "--unknown"})
+
+	require.Error(t, err)
+	assert.Equal(t, ExitUsage, ExitCode(err))
+}
+
+func TestRun_NonExistentPath(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "missing.txt")
+
+	err := Run(context.Background(), []string{"hexlet-path-size", path})
+
+	require.Error(t, err)
+	require.ErrorIs(t, err, os.ErrNotExist)
+	assert.Equal(t, ExitFailure, ExitCode(err))
 }
 
 func TestExitCode(t *testing.T) {

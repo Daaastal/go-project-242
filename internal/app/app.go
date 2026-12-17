@@ -15,7 +15,7 @@ import (
 )
 
 type exitError struct {
-	err	 error
+	err      error
 	exitCode int
 }
 
@@ -33,7 +33,7 @@ func (e *exitError) Unwrap() error {
 
 func exitWith(err error, code int) error {
 	return &exitError{
-		err:	  err,
+		err:      err,
 		exitCode: code,
 	}
 }

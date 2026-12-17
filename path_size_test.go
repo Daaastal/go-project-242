@@ -84,19 +84,28 @@ func TestGetPathSize(t *testing.T) {
 
 func TestGetPathSizeErrors(t *testing.T) {
 	tests := []struct {
-		name string
-		path string
+		wantErr error
+		name    string
+		path    string
 	}{
-		{"empty path", ""},
-		{"nonexistent path", "testdata/does_not_exist"},
+		{
+			name:    "nonexistent path",
+			path:    "testdata/does_not_exist",
+			wantErr: os.ErrNotExist,
+		},
+		{
+			name:    "empty path",
+			path:    "",
+			wantErr: os.ErrNotExist,
+		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := GetPathSize(test.path, false, false, false)
+			_, err := GetPathSize(test.path, false, false, false)
 
 			require.Error(t, err)
-			assert.Empty(t, got)
+			assert.ErrorIs(t, err, test.wantErr)
 		})
 	}
 }
