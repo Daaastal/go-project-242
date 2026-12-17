@@ -15,7 +15,7 @@ import (
 )
 
 type exitError struct {
-	err      error
+	err error
 	exitCode int
 }
 
